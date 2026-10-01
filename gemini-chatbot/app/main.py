@@ -10,7 +10,8 @@ def main():
     while True:
         user_message = input("You: ")
         
-        if user_message.lower == "exit":
+        if user_message.strip().lower() == "exit":
+            print("Bot: Goodbye!")
             break
         
         response = chatbot.send_message(user_message)
