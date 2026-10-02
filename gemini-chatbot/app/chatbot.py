@@ -1,12 +1,14 @@
 from app.gemini_client import GeminiClient
+from app.config import MAX_HISTORY_MESSAGES, SYSTEM_INSTRUCTION
 
 
 class Chatbot:
     def __init__(self):
         self.gemini = GeminiClient()
         self.history = []
+        self.system_instructions=SYSTEM_INSTRUCTION
 
-    def send_message(self, message: str) -> str:
+    def send_message(self, message: str):
         # Add current user message
         self.history.append(
             {
@@ -44,9 +46,14 @@ class Chatbot:
         return response
 
     def _build_prompt(self) -> str:
-        messages = []
+        messages = [
+            f"system: {self.system_instructions}"
+        ]
+        
+        recent_history = self.history[-MAX_HISTORY_MESSAGES:]
 
-        for message in self.history:
+
+        for message in recent_history:
             role = message["role"]
             content = message["content"]
 

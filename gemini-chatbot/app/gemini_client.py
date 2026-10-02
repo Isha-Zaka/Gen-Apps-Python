@@ -17,7 +17,7 @@ class GeminiClient:
                 contents=prompt,
             )
 
-            return response.text
+            return response.text, None
         
         except ClientError as error:
             if error.code == 429:

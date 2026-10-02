@@ -8,9 +8,13 @@ def main():
     print("Type 'exit' to quit\n")
     
     while True:
-        user_message = input("You: ")
+        user_message = input("You: ").strip()
         
-        if user_message.strip().lower() == "exit":
+        if not user_message:
+            print("Bot: Please enter a message.\n")
+            continue
+        
+        if user_message.lower() == "exit":
             print("Bot: Goodbye!")
             break
         
