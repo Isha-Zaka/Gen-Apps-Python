@@ -1,5 +1,5 @@
 from google import genai
-from google.genai.errors import ServerError
+from google.genai.errors import ClientError, ServerError
 
 from app.config import GEMINI_API_KEY, MODEL_NAME
 
@@ -18,6 +18,15 @@ class GeminiClient:
             )
 
             return response.text
+        
+        except ClientError as error:
+            if error.code == 429:
+                return None, "rate_limit"
+
+            return None, "client_error"
 
         except ServerError as error:
-            return None
+            if error.code == 503:
+                return None, "service_unavailable"
+            
+            return None, "server_error"
