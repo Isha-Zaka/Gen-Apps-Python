@@ -1,0 +1,14 @@
+Retrieval-Augmented Generation, or RAG, is a technique used to improve
+large language model responses by providing relevant external information.
+
+A RAG system retrieves relevant information from a knowledge source before
+sending the question to the language model.
+
+Embeddings are numerical representations of text that capture semantic
+meaning.
+
+Vector similarity can be used to determine which pieces of text are most
+related to a user's question.
+
+The retrieved text is added to the prompt as context so that the language
+model can answer using the supplied information.
