@@ -1,9 +1,14 @@
 from app.providers.gemini import GeminiProvider
+from app.providers.groq import GroqProvider
+from app.providers.manager import ProviderManager
 
 
 def main():
-    provider = GeminiProvider()
-    
+    provider = ProviderManager(
+        primary=GeminiProvider(),
+        fallback=GroqProvider(),
+    )
+
     messages = [
         {
             "role": "user",
@@ -18,13 +23,13 @@ def main():
             "content": "What is my name?",
         },
     ]
-    
-    response = provider.generate(messages,system_instruction=(
-            "You are a helpful programming assistant."
-        ),)
-    
-    print(response)
 
+    response = provider.generate(
+        messages=messages,
+        system_instruction="You are a helpful assistant.",
+    )
+
+    print(response)
 
 
 if __name__ == "__main__":
