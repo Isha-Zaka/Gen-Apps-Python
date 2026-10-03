@@ -5,6 +5,13 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+SYSTEM_INSTRUCTION = (
+    "You are a helpful assistant. "
+    "Give clear and concise responses."
+)
+
+MAX_HISTORY_MESSAGES = 10
+
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL = "gemini-3.8-flash"
 
