@@ -15,16 +15,30 @@ file_path = Path("data/knowledge.txt")
 text = file_path.read_text()
 
 
-def split_text(text: str, chunk_size: int = 200) -> list[str]:
+def split_text(text: str, chunk_size: int = 40, overlap: int = 10) -> list[str]:
+    
+    if overlap >= chunk_size:
+        raise ValueError(
+            "overlap must be smaller than chunk_size"
+        )
+    
+    words = text.split()
+    
     chunks = []
+    
+    step = chunk_size - overlap
 
-    for start in range(0, len(text), chunk_size):
+    for start in range(0, len(words), step):
         end = start + chunk_size
-        chunk = text[start:end]
+        chunk_words = words[start:end]
+        
+        chunk = " ".join(chunk_words)
 
         chunks.append(chunk)
 
+
     return chunks
+
 
 
 def cosine_similarity(vector_a, vector_b):
@@ -38,16 +52,22 @@ def cosine_similarity(vector_a, vector_b):
 
 chunks = split_text(text)
 
+# for index, chunk in enumerate(chunks):
+#     print(f"\n--- Chunk {index + 1} ---")
+#     print(chunk)
+
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
 
 
 vector_store = []
 
-for chunk in chunks:
+for index, chunk in enumerate(chunks):
     embedding = model.encode(chunk)
 
     vector_store.append({
+        "chunk_id": index + 1,
+        "source": file_path.name,
         "text": chunk,
         "embedding": embedding,
     })
@@ -67,6 +87,8 @@ for item in vector_store:
     )
 
     results.append({
+        "chunk_id": item["chunk_id"],
+        "source":item["source"],
         "text": item["text"],
         "score": score,
     })
@@ -83,9 +105,12 @@ top_results = results[:top_k]
 
 
 # for index, result in enumerate(top_results):
-#     print(f"\n--- Result {index + 1} ---")
-#     print(result["text"])
-#     print("Similarity:", result["score"])
+#     print("\nRetrieved:")
+#     print("Source:", result["source"])
+#     print("Chunk:", result["chunk_id"])
+#     print("Score:", result["score"])
+#     print("Text:", result["text"])
+    
 
 
 # ---------------------------------
@@ -154,3 +179,10 @@ answer = response.choices[0].message.content
 
 print("\nAnswer:")
 print(answer)
+
+print("\nSources:")
+for result in top_results:
+    print(
+        f"- {result['source']}  ",
+        f"chunk {result['chunk_id']}"
+    )

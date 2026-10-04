@@ -1,14 +1,59 @@
-Retrieval-Augmented Generation, or RAG, is a technique used to improve
-large language model responses by providing relevant external information.
+Retrieval-Augmented Generation, commonly called RAG, is a technique used to improve the responses of large language models by providing them with relevant external information. Instead of relying only on the information learned during model training, a RAG system searches a knowledge source for information related to the user's question and provides that information to the language model as context.
 
-A RAG system retrieves relevant information from a knowledge source before
-sending the question to the language model.
+A typical RAG system has two major stages: knowledge preparation and question answering. During knowledge preparation, documents are loaded, divided into smaller chunks, converted into embeddings, and stored so that they can later be searched. During question answering, the user's question is also converted into an embedding and compared with the stored document embeddings.
 
-Embeddings are numerical representations of text that capture semantic
-meaning.
+Chunking is the process of dividing a large document into smaller pieces of text. Large documents are usually not stored as one single searchable unit because a user's question may only relate to a small section of the document. Smaller chunks make it easier to retrieve information that is specifically related to the question.
 
-Vector similarity can be used to determine which pieces of text are most
-related to a user's question.
+Chunk size can affect retrieval quality. If chunks are extremely large, they may contain a lot of irrelevant information. If chunks are extremely small, important context may be separated across different chunks. A RAG system therefore needs to choose a reasonable chunk size based on the type of documents and the retrieval requirements.
 
-The retrieved text is added to the prompt as context so that the language
-model can answer using the supplied information.
+Chunk overlap is used to preserve information that appears near the boundary between two chunks. For example, if one sentence starts near the end of a chunk and finishes in the next chunk, some of its meaning may be lost. Overlap repeats a small amount of text between neighboring chunks so that important context is less likely to disappear.
+
+Embeddings are numerical representations of text. An embedding model converts text into a vector containing many floating-point numbers. Texts with similar meanings generally produce vectors that are closer to each other in the embedding space.
+
+Embedding models are different from large language models. An embedding model is mainly used to represent and compare semantic meaning. A generative language model is used to understand prompts and generate natural-language responses. In a RAG system, the embedding model is usually responsible for retrieval, while the language model is responsible for generating the final answer.
+
+The same embedding model should normally be used to generate both document embeddings and query embeddings. This ensures that the document chunks and the user question are represented in the same vector space and can therefore be compared meaningfully.
+
+A vector store keeps embeddings together with the information they represent. In a simple learning project, a vector store can be nothing more than a Python list containing dictionaries. Each dictionary may contain the original chunk text and its corresponding embedding. Production applications often use specialized vector databases because they can efficiently search millions of vectors.
+
+Cosine similarity is one method for comparing two vectors. It measures the angle between the vectors and produces a similarity score. When two embeddings point in similar directions, their cosine similarity score is higher. RAG systems can use this score to determine which document chunks are most closely related to a user's question.
+
+Semantic search differs from traditional keyword search. Keyword search focuses on matching words or phrases, while semantic search attempts to match meaning. For example, a user might ask how employees can work from home even if the document uses the phrase remote work. An embedding-based search system may recognize that those expressions have similar meanings.
+
+When a user submits a question, the system first creates an embedding for the question. It then compares that embedding against the stored embeddings for the document chunks. The results are ranked according to similarity, and the most relevant chunks are retrieved.
+
+Top-K retrieval means selecting the K highest-ranking search results. If Top-K is set to three, the system retrieves the three chunks with the highest similarity scores. Retrieving multiple chunks can be helpful because the complete answer to a question may be spread across several sections of a document.
+
+Retrieving too many chunks can also cause problems. Irrelevant information may enter the prompt, increase token usage, and distract the language model. A production RAG system therefore needs to balance the amount of retrieved information with the quality and relevance of that information.
+
+After retrieval, the selected chunks are usually combined into a context string. This context is inserted into the prompt along with the user's original question and instructions for the language model.
+
+For example, the prompt may instruct the model to answer only using the supplied context. It may also instruct the model to say that there is not enough information when the retrieved context does not contain the answer. These instructions help make the generated response more grounded in the provided knowledge.
+
+Grounding means that the generated answer is supported by the supplied source information. One of the goals of RAG is to reduce hallucination by giving the language model relevant evidence before it generates an answer. However, RAG does not completely eliminate hallucinations because the model can still misunderstand or incorrectly use the retrieved context.
+
+There are several possible failure points in a RAG system. The wrong documents may be loaded, the chunks may be poorly designed, the embedding model may not represent the query well, the retrieval system may return irrelevant chunks, or the language model may incorrectly interpret the retrieved context.
+
+Retrieval failure and generation failure are different problems. Retrieval failure happens when the system fails to find the information needed to answer the question. Generation failure happens when the correct information was retrieved but the language model still produces an incorrect or unsupported answer.
+
+Metadata can be stored with each chunk. Metadata may include the source filename, document identifier, page number, section name, creation date, or chunk identifier. Metadata is useful because it allows the application to identify where retrieved information originally came from.
+
+Source citations can be generated using metadata. For example, if an answer was created using chunks from an employee handbook, the application could show the name of the handbook and the relevant page or section. Citations make RAG systems more transparent and help users verify generated answers.
+
+A RAG knowledge base can contain many types of documents, including company policies, technical documentation, product manuals, research papers, customer-support articles, contracts, source-code documentation, and internal business information.
+
+In small learning projects, embeddings can be stored directly in memory. This is simple and makes it easy to understand the mechanics of retrieval. However, every stored vector must be compared manually during a search, which becomes inefficient when the number of vectors becomes very large.
+
+Production applications often use vector databases or specialized vector indexes. Examples include pgvector, Qdrant, Pinecone, Weaviate, Milvus, FAISS, and Chroma. These technologies help store and search large collections of vectors more efficiently than manually looping through a Python list.
+
+More advanced RAG systems may use query rewriting. Query rewriting transforms the user's original question into a version that may be easier to search. Some systems generate multiple variations of the query and perform several searches before combining the results.
+
+Reranking is another technique used in advanced RAG systems. Initial retrieval may return several possible chunks. A reranking model then evaluates those chunks more carefully and changes their order so that the strongest results appear first.
+
+Hybrid search combines multiple retrieval approaches. For example, a system may combine semantic vector search with keyword-based search such as BM25. This can improve retrieval in situations where exact terminology and semantic meaning are both important.
+
+Agentic RAG extends traditional RAG by allowing an AI agent to make decisions about retrieval. Instead of performing one fixed search, an agent may decide which knowledge source to search, rewrite a query, perform multiple retrieval steps, evaluate the retrieved information, and search again if necessary.
+
+RAG is especially useful when information changes frequently or when the knowledge is private to an organization. Instead of retraining a language model every time documentation changes, the organization can update the external knowledge base and allow the RAG system to retrieve the latest information.
+
+RAG and fine-tuning solve different problems. RAG is generally useful when the model needs access to external or frequently changing knowledge. Fine-tuning is more appropriate when the goal is to modify model behavior, style, task performance, or specialized patterns. Some production applications use both techniques together.
